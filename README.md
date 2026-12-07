@@ -2,7 +2,7 @@
 
 FishRadar LK is a learning project investigating whether historical fishing catch and effort records, combined with historical ocean conditions, can support useful predictions of potential fishing zones around Sri Lanka.
 
-**Current stage: Milestone 01 - project initialization.** No datasets have been acquired or audited, and no models have been trained. Target species, study area, dates, prediction target and achievable map resolution remain undecided.
+**Current stage: Milestone 02 - historical fishing data collection and initial inspection.** Milestone 01 is complete. The IOTC catch (CA) and effort (EF) tables have been preserved, extracted and initially inspected separately. Shared column names are identified without merging records. Detailed auditing, merge validation, feasibility analysis and modeling have not started. Target species, study area, dates, prediction target and achievable map resolution remain undecided.
 
 ## Objectives and approach
 
@@ -39,7 +39,28 @@ py -3.11 -m venv .venv
 
 Optional activation: `.\.venv\Scripts\Activate.ps1`. If PowerShell blocks it, use the direct interpreter commands above; changing execution policy is unnecessary.
 
-`requirements.txt` intentionally has no third-party packages. Python's standard library is sufficient for this milestone. Add packages when a later task needs them, after checking interpreter compatibility. No ML or geospatial stack is needed yet.
+Milestone 01 required only the standard library. Milestone 02 adds Pandas for CSV inspection, `ipykernel` for the Jupyter kernel and `nbformat`/`nbclient` for notebook validation and execution. `requirements.txt` pins the direct versions used; pip installs their supporting dependencies. No ML or geospatial stack is installed.
+
+## Milestone 02: inspect the IOTC release
+
+Original provider: **Indian Ocean Tuna Commission (IOTC), IOTC Secretariat**. See [data_sources.md](docs/data_sources.md) for official source links, release/access dates, checksums, field definitions, rights and limitations.
+
+1. Obtain the dated ZIP from [IOTC's official CE page](https://iotc.org/documents/all-ce-files) and place `IOTC-DATASETS-2026-11-24-CE-1952-2025.zip` under `data/raw/iotc/`. It is already present on this machine; raw files are excluded from Git.
+2. Install the packages using the environment's Python and the requirements command above.
+3. Open [01_fishing_data_collection.ipynb](notebooks/01_fishing_data_collection.ipynb) in a Jupyter-capable editor and select this project's `.venv` interpreter. Each major step is explained before its code.
+4. Run the cells in order. They verify the ZIP checksum, inventory nested archives and extract/verify original CSV bytes in `data/raw/iotc/2026-11-24/` without overwriting files. CA and EF are read separately in 50,000-row batches.
+
+Register the notebook's named kernel inside the environment (no global installation):
+
+```powershell
+.\.venv\Scripts\python.exe -m ipykernel install --prefix .venv --name fishradar-lk --display-name "Python (FishRadar LK)"
+```
+
+The notebook displays file names, full dimensions, columns, first five source records, parsing types, memory measurements, available files and shared column names. CA describes retained catch by species and reporting stratum; EF describes fishing activity in its reported unit and stratum. Shared names do not establish valid merge keys.
+
+All fields are initially read as text to preserve codes and literal `NA`. Numeric/date interpretation belongs to the later audit. Memory outputs distinguish the largest chunk from summed column bytes across the scan; neither is a measurement of the entire Python process. Saved notebook outputs include small real-record previews, not the bulk tables.
+
+Metadata discrepancies are documented: the webpage mentions a combined table absent from the ZIP, its catch-unit wording is inconsistent, and its older linked reference workbook describes size-frequency statistics internally. The current CE page and official code lists are used for the field guide. No suitability decision is made.
 
 ## Folder and file guide
 
@@ -61,7 +82,10 @@ Optional activation: `.\.venv\Scripts\Activate.ps1`. If PowerShell blocks it, us
 | `.git/` | Existing local Git history and repository settings. |
 | `.gitignore` | Excludes environments, generated files, data, models and local secrets. |
 | `.gitattributes` | Existing rule preserving PDFs as binary files. |
-| `requirements.txt` | Initial dependency declaration; comments only. |
+| `requirements.txt` | Direct CSV inspection and notebook dependencies. |
+| `notebooks/01_fishing_data_collection.ipynb` | Explained, executed CA/EF collection and initial inspection. |
+| `docs/data_sources.md` | IOTC provenance, checksums, rights, field guide and limitations. |
+| `data/raw/iotc/` | Local original archive, extracted release and reference files; ignored by Git. |
 | `README.md` | Objectives, setup, workflow and limitations. |
 | `FishRadar_LK_Project_Document.pdf` | Existing project reference document. |
 | `.gitkeep` files | Empty placeholders so Git preserves otherwise empty folders. |
@@ -70,7 +94,7 @@ Data and model contents are ignored by default. When real data is introduced, ke
 
 ## Planned workflow
 
-Only step 1 belongs to the current milestone.
+Step 1 is complete. Milestone 02 collects and initially inspects the official fishing tables before the detailed audit in step 2.
 
 1. **Initialize:** establish Git, Python, an isolated environment, folders and documentation.
 2. **Audit candidate data:** inspect permissions, fields, coverage, units, precision, missingness, duplication and reporting biases. Decide whether to proceed, narrow the question or seek better data.
@@ -82,7 +106,7 @@ Only step 1 belongs to the current milestone.
 
 ## Candidate data sources
 
-These are research candidates, not approved training inputs. No downloads or access arrangements are included in this milestone.
+These are research candidates, not approved training inputs. IOTC CA/EF tables are now available locally for initial inspection; satellite/ocean data acquisition remains future work.
 
 | Source | Possible role | Audit concerns |
 | --- | --- | --- |
@@ -108,12 +132,12 @@ Historical catch is an imperfect proxy for fish abundance. A model could learn f
 
 Predictions would be uncertain research outputs, not guarantees of catch or navigation/safety advice. Offline functionality would display previously downloaded information and would need to show its age. These capabilities are future plans.
 
-## Milestone 01 boundary
+## Milestone 02 boundary
 
-This setup creates no fishing datasets, trains no models and implements no frontend, backend or automation. A data audit must precede any training decision.
+This milestone preserves and inspects official CA and EF tables separately. It creates no synthetic records and performs no cleaning, imputation, permanent filtering, joins, CPUE calculations, detailed audit, feasibility analysis, satellite collection, modeling or application development. No combined CSV is required for the revised scope. Stop here before detailed auditing and merge validation.
 
 Suggested commit message:
 
 ```text
-chore: initialize ML project structure and Python environment setup
+feat(data): add IOTC catch and effort collection notebook
 ```

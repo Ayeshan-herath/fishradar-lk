@@ -1,3 +1,6 @@
-# Milestone 01 uses Python 3.11 and its standard library only.
-# No third-party dependencies are required for initial setup.
-# Add dependencies when an approved later milestone needs them.
+# Milestone 02: CSV inspection and a local Jupyter kernel on Python 3.11.
+pandas==3.1.2
+ipykernel==7.4.0
+# Validate and execute the notebook without installing a Jupyter server.
+nbformat==5.11.1
+nbclient==0.11.0
