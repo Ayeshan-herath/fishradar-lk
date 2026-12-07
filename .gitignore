@@ -1,0 +1,45 @@
+# Local Python environments
+.venv/
+venv/
+env/
+
+# Python-generated files
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Notebook-generated files
+.ipynb_checkpoints/
+
+# Keep data/model contents local and retain folder placeholders.
+/data/**/*
+!/data/**/
+!/data/**/.gitkeep
+/models/**/*
+!/models/**/
+!/models/**/.gitkeep
+
+# Secrets and local credentials
+.env
+.env.*
+!.env.example
+/.aws/
+credentials*.json
+service-account*.json
+*.pem
+*.key
+
+# Local tooling, logs and OS files
+.idea/
+.vscode/
+*.log
+.DS_Store
+Thumbs.db
+Desktop.ini
